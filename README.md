@@ -12,6 +12,7 @@ split the bulk PDF, send a one-day link on WhatsApp, sign with a finger, keep a 
 [![Google Apps Script](https://img.shields.io/badge/Google-Apps%20Script-4285f4?style=flat-square&logo=google&logoColor=white)](bordro-imza/KURULUM.md)
 [![HTML](https://img.shields.io/badge/UI-3%20HTML%20pages-e34f26?style=flat-square&logo=html5&logoColor=white)](bordro-imza/)
 [![Portfolio copy](https://img.shields.io/badge/Kod.gs-not%20included-f4c430?style=flat-square)](#known-limitations)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 <sub>**English** · [Türkçe sürüm (Releases)](https://github.com/VMG-Emjan/erp-bordro-imza/releases/tag/turkce)</sub>
 
@@ -87,8 +88,32 @@ In short: create a Google Sheet, open **Extensions → Apps Script**, paste your
 - The example record `Ornek_Islem_Kaydi_TEST.html` mentioned above is not in the repository.
 - Without `Kod.gs` the pages cannot run end to end.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (application pending — current releases are unsigned).
+
+Note: Bordro İmza is a Google Apps Script web app (HTML pages served by Google). It ships no installable binary, so there is currently nothing to sign. The server-side `Kod.gs` is not included in this repository.
+
+- Committers and reviewers: [VMG-Emjan](https://github.com/VMG-Emjan)
+- Approvers: [VMG-Emjan](https://github.com/VMG-Emjan)
+
+### Privacy policy
+
+This program is a hosted web app, so it necessarily transfers data over the network. Every outbound connection made by the code in this repository:
+
+| Connection | When | Data |
+|---|---|---|
+| Browser → Google Apps Script (`script.google.com`) via `google.script.run` | Every action in the three pages | Payslip PDFs, employee national ID (TC) number, password and security answer, signature image, approval timestamps |
+| Apps Script → Google Sheets and Google Drive of the deploying account | Upload, sending, signing | Employee list, phone numbers, payslip and signed PDFs, transaction records (handled by `Kod.gs`, not included here) |
+| Browser → `cdnjs.cloudflare.com` | Loading `Bol.html` and `Imza.html` | Standard HTTP request (IP address, user agent) to download pdf.js 3.11.174 and pdf-lib 1.17.1; no app data |
+| Browser → WhatsApp (`wa.me` / WhatsApp app) | Only when HR clicks "send via WhatsApp" | The employee phone number and a one-day signing link, sent by HR's own WhatsApp account |
+
+No analytics, trackers, e-mail or SMS providers are used by these pages. Privacy policies: [Google](https://policies.google.com/privacy), [Cloudflare (cdnjs)](https://www.cloudflare.com/privacypolicy/), [WhatsApp](https://www.whatsapp.com/legal/privacy-policy).
+
 ## Documentation
 
 | Page | Contents |
 |---|---|
 | [Setup (KURULUM.md)](bordro-imza/KURULUM.md) | Sheet, Apps Script, deployment, test period |
+| [Code signing policy](#code-signing-policy) | Signing status, team roles, privacy policy |
+| [License](LICENSE) | MIT |
