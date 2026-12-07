@@ -92,14 +92,14 @@
     <p>Merhaba <span class="adMaske"></span>. Bu ilk girişiniz. Bundan sonra bordrolarınızı TC numaranız ve burada belirleyeceğiniz şifreyle açacaksınız.</p>
     <label class="alan" for="iTc">TC Kimlik Numaranız</label>
     <input id="iTc" class="giris" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 haneli">
-    <label class="alan">1. KVKK Aydınlatma Metni</label>
+    <label class="alan">1. KVKK Aydınlatma Metni <span class="surumK"></span></label>
     <div class="aydinlatma metinKutusu" id="aydinlatma"></div>
     <div class="kaydirIpucu" id="aydinlatmaIpucu">↓ Onaylamak için metni sonuna kadar kaydırın</div>
     <label class="onay kilitli" id="iOnayEt"><input type="checkbox" id="iOnay" disabled> <span>KVKK aydınlatma metnini okudum, onaylıyorum.</span></label>
-    <label class="alan">2. Elektronik Bordro Onay Taahhüdü</label>
+    <label class="alan">2. Elektronik Bordro Onay Protokolü (iş sözleşmesi eki) <span class="surumE"></span></label>
     <div class="aydinlatma metinKutusu" id="eonay"></div>
     <div class="kaydirIpucu" id="eonayIpucu">↓ Onaylamak için metni sonuna kadar kaydırın</div>
-    <label class="onay kilitli" id="iEonayEt"><input type="checkbox" id="iEonay" disabled> <span>Bordrolarımı bu şekilde elektronik olarak onaylamayı kabul ediyorum.</span></label>
+    <label class="onay kilitli" id="iEonayEt"><input type="checkbox" id="iEonay" disabled> <span>Elektronik Bordro Onay Protokolünü okudum, kabul ediyorum.</span></label>
     <label class="alan" for="iSifre">Yeni şifreniz (6 rakam)</label>
     <input id="iSifre" class="giris pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
     <label class="alan" for="iSifre2">Şifrenizi tekrar yazın</label>
@@ -118,19 +118,19 @@
 
   <!-- Girişten sonra: eksik onay metni (bir kez) -->
   <section id="ekOnay" class="kart" hidden>
-    <h1>Bir kez onay gerekiyor</h1>
-    <p>Devam etmeden önce aşağıdaki metni okuyup onaylamanız gerekiyor. Bu onay yalnızca bir kez istenir.</p>
+    <h1>Onay gerekiyor</h1>
+    <p>Devam etmeden önce aşağıdaki metni okuyup onaylamanız gerekiyor. Bu onay yalnızca metin ilk kez sunulduğunda ya da metin güncellendiğinde istenir.</p>
     <div id="oKvkkBlok">
-      <label class="alan">KVKK Aydınlatma Metni</label>
+      <label class="alan">KVKK Aydınlatma Metni <span class="surumK"></span></label>
       <div class="aydinlatma metinKutusu" id="oAydinlatma"></div>
       <div class="kaydirIpucu" id="oAydinlatmaIpucu">↓ Onaylamak için metni sonuna kadar kaydırın</div>
       <label class="onay kilitli" id="oOnayEt"><input type="checkbox" id="oOnay" disabled> <span>KVKK aydınlatma metnini okudum, onaylıyorum.</span></label>
     </div>
     <div id="oEonayBlok">
-      <label class="alan">Elektronik Bordro Onay Taahhüdü</label>
+      <label class="alan">Elektronik Bordro Onay Protokolü (iş sözleşmesi eki) <span class="surumE"></span></label>
       <div class="aydinlatma metinKutusu" id="oEonay"></div>
       <div class="kaydirIpucu" id="oEonayIpucu">↓ Onaylamak için metni sonuna kadar kaydırın</div>
-      <label class="onay kilitli" id="oEonayEt"><input type="checkbox" id="oEonayK" disabled> <span>Bordrolarımı bu şekilde elektronik olarak onaylamayı kabul ediyorum.</span></label>
+      <label class="onay kilitli" id="oEonayEt"><input type="checkbox" id="oEonayK" disabled> <span>Elektronik Bordro Onay Protokolünü okudum, kabul ediyorum.</span></label>
     </div>
     <div id="oSoruBlok">
       <label class="alan" for="oSoru">Güvenlik sorusu</label>
@@ -152,7 +152,15 @@
       <div id="gorseller"></div>
       <p class="ipucu">Büyütmek için bordroya dokunun, sonra parmağınızla kaydırın.</p>
       <div class="kaydirIpucu" id="bordroIpucu">↓ Onaylamak için sayfanın sonuna kadar kaydırın</div>
-      <label class="onay kilitli" id="onayliyorumEt"><input type="checkbox" id="onayliyorum" disabled> <span><b>Onaylıyorum</b><small>Bordromu inceledim, içeriğini onaylıyorum.</small></span></label>
+      <p class="ipucu" style="text-align:left;margin-top:12px">Üç belgenin her birini ayrı ayrı onaylayın <b>ya da</b> çekinceniz varsa en alttaki kutuyu seçin:</p>
+      <label class="onay kilitli belgeOnay"><input type="checkbox" data-belge="puantaj" disabled> <span><b>Puantaj cetvelini</b> inceledim, onaylıyorum.</span></label>
+      <label class="onay kilitli belgeOnay"><input type="checkbox" data-belge="bordro" disabled> <span><b>Ücret bordrosunu</b> inceledim, onaylıyorum.</span></label>
+      <label class="onay kilitli belgeOnay"><input type="checkbox" data-belge="pusula" disabled> <span><b>Ücret hesap pusulasını</b> inceledim, onaylıyorum.</span></label>
+      <label class="onay kilitli belgeOnay" id="ihtiraziEt"><input type="checkbox" id="ihtirazi" disabled> <span><b>Çekincem var: ihtirazi kayıtla onaylıyorum</b><small>Üç belgeyi çekinceyle birlikte onaylarım; çekincemi aşağıya yazarım. Çekinceniz imzalı bordronun üzerine işlenir.</small></span></label>
+      <div id="ihtiraziBlok" hidden>
+        <textarea id="ihtiraziMetin" maxlength="500" placeholder="Çekincenizi yazın (örn: Fazla mesai saatlerim konusundaki haklarım saklıdır)"></textarea>
+      </div>
+      <div class="hata" id="bordroHata"></div>
       <button class="btn" id="imzayaGec" disabled>E-imza kısmına geç</button>
       <button class="link kirmizi" id="itirazAc">Bordromda hata var / İtirazım var</button>
     </div>
@@ -170,7 +178,7 @@
       <button class="btn ikincil" id="temizle">Temizle</button>
       <button class="btn yesil" id="imzala">Onaylıyorum</button>
     </div>
-    <div class="not">“Onaylıyorum”a bastığınızda imzanız bordrodaki imza yerlerine eklenir ve bordronun altındaki beyanı onaylamış olursunuz.</div>
+    <div class="not">“Onaylıyorum”a bastığınızda imzanız yalnızca bu ayın belgelerindeki imza yerlerine eklenir; imzanız ayrıca saklanmaz ve başka belgede kullanılmaz.</div>
     <button class="link" id="geri">← Bordroya geri dön</button>
   </section>
 
@@ -229,10 +237,14 @@ function kaydirmaKilidi(kutuId, kutucukId, etiketId, ipucuId) {
 }
 
 /** Bordro ekranı: sayfa sonuna kadar kaydırılmadan "Onaylıyorum" açılmaz. */
+const belgeKutulari = () => [...document.querySelectorAll('input[data-belge]')];
+let bordroKaydirildi = false;   // kilit bir kez açılır; sonra kutuları "çekincem var" yönetir
 function sayfaSonuKontrol() {
-  if ($('ekBordro').hidden || !$('onayliyorum').disabled) return;
+  if ($('ekBordro').hidden || bordroKaydirildi) return;
   if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
-    $('onayliyorum').disabled = false; $('onayliyorumEt').classList.remove('kilitli'); $('bordroIpucu').hidden = true;
+    bordroKaydirildi = true;
+    document.querySelectorAll('.belgeOnay').forEach(l => { l.classList.remove('kilitli'); l.querySelector('input').disabled = false; });
+    $('bordroIpucu').hidden = true;
   }
 }
 window.addEventListener('scroll', sayfaSonuKontrol, { passive: true });
@@ -264,6 +276,8 @@ google.script.url.getLocation(async loc => {
     $('donemUst').textContent = b.donem;
     ['aydinlatma', 'oAydinlatma'].forEach(id => $(id).textContent = b.aydinlatma);
     ['eonay', 'oEonay'].forEach(id => $(id).textContent = b.eonay);
+    document.querySelectorAll('.surumK').forEach(x => x.textContent = '(' + (b.aydinlatmaSurum || '') + ')');
+    document.querySelectorAll('.surumE').forEach(x => x.textContent = '(' + (b.eonaySurum || '') + ')');
     sorulariDoldur(b.sorular || []);
     hesapModu = !!b.hesapLinki;
     if (hesapModu) {
@@ -334,7 +348,7 @@ $('iBtn').addEventListener('click', async () => {
   const tc = $('iTc').value, s1 = $('iSifre').value, s2 = $('iSifre2').value;
   if (tc.length !== 11) { $('iHata').textContent = 'TC kimlik numaranızı 11 hane olarak yazın.'; return; }
   if (!$('iOnay').checked) { $('iHata').textContent = 'KVKK aydınlatma metnini sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
-  if (!$('iEonay').checked) { $('iHata').textContent = 'Elektronik onay taahhüdünü sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
+  if (!$('iEonay').checked) { $('iHata').textContent = 'Elektronik Bordro Onay Protokolünü sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
   if (s1.length !== 6) { $('iHata').textContent = 'Şifre 6 rakam olmalı.'; return; }
   if (s1 !== s2) { $('iHata').textContent = 'İki şifre aynı değil.'; return; }
   const g = guvenlikAl('i');
@@ -350,7 +364,7 @@ $('iBtn').addEventListener('click', async () => {
 let eksikOnay = null;
 $('oBtn').addEventListener('click', async () => {
   if (eksikOnay.kvkk && !$('oOnay').checked) { $('oHata').textContent = 'KVKK aydınlatma metnini sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
-  if (eksikOnay.eonay && !$('oEonayK').checked) { $('oHata').textContent = 'Elektronik onay taahhüdünü sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
+  if (eksikOnay.eonay && !$('oEonayK').checked) { $('oHata').textContent = 'Elektronik Bordro Onay Protokolünü sonuna kadar okuyup onay kutusunu işaretleyin.'; return; }
   const g = eksikOnay.soru ? guvenlikAl('o') : null;
   if (g && g.hata) { $('oHata').textContent = g.hata; return; }
   $('oHata').textContent = ''; $('oBtn').disabled = true;
@@ -366,7 +380,7 @@ async function bordroAc() {
   bekle('Bordronuz getiriliyor…');
   veri = await run('bordroGetir', token, oturum);
   zamanFarki = veri.sunucuZamani - Date.now();
-  if (veri.durum === 'İmzalandı') return bittiGoster(veri.imzaZamani, b64den(veri.pdf), true);
+  if (veri.durum === 'İmzalandı' || veri.durum === 'İhtirazi') return bittiGoster(veri.imzaZamani, b64den(veri.pdf), true);
   $('gorseller').innerHTML = '';
   veri.gorseller.forEach((g, i) => {
     const d = document.createElement('div'); d.className = 'onizleme'; d.style.marginTop = i ? '10px' : '0';
@@ -380,9 +394,37 @@ async function bordroAc() {
   setTimeout(sayfaSonuKontrol, 300);
 }
 
-// ───── Bordro ─────
-$('onayliyorum').addEventListener('change', e => $('imzayaGec').disabled = !e.target.checked);
-$('imzayaGec').addEventListener('click', () => { goster('ekImza'); setTimeout(tuvalBoyutla, 50); });
+// ───── Bordro: üç ayrı onay (B6) + ihtirazi kayıt (B7) ─────
+const ucOnayTamam = () => belgeKutulari().every(k => k.checked);
+/** Ya üç ayrı onay ya da ihtirazi kayıt (ikisi birlikte seçilemez). */
+const onayTamam = () => $('ihtirazi').checked || ucOnayTamam();
+const onayHatasi = () => $('ihtirazi').checked
+  ? (onaySecimi().ihtirazi.length < 3 ? 'İhtirazi kaydınızı (çekincenizi) kısaca yazın.' : '')
+  : (ucOnayTamam() ? '' : 'Üç belgenin her birini ayrı ayrı onaylayın ya da çekinceniz varsa “Çekincem var” kutusunu seçin.');
+belgeKutulari().forEach(k => k.addEventListener('change', () => { $('imzayaGec').disabled = !onayTamam(); $('bordroHata').textContent = ''; }));
+$('ihtirazi').addEventListener('change', e => {
+  const cekince = e.target.checked;
+  belgeKutulari().forEach(k => {   // çekince seçilince üç kutu boşalır ve kapanır
+    if (cekince) k.checked = false;
+    k.disabled = cekince;
+    k.closest('label').classList.toggle('kilitli', cekince);
+  });
+  $('ihtiraziBlok').hidden = !cekince;
+  if (cekince) $('ihtiraziMetin').focus();
+  $('imzayaGec').disabled = !onayTamam(); $('bordroHata').textContent = '';
+});
+function onaySecimi() {
+  const onaylar = {};
+  belgeKutulari().forEach(k => { onaylar[k.dataset.belge] = k.checked; });
+  const ihtirazi = $('ihtirazi').checked ? $('ihtiraziMetin').value.replace(/\s+/g, ' ').trim() : '';
+  return { onaylar, ihtirazi };
+}
+$('imzayaGec').addEventListener('click', () => {
+  const h = onayHatasi();
+  if (h) { $('bordroHata').textContent = h; return; }
+  $('bordroHata').textContent = '';
+  goster('ekImza'); setTimeout(tuvalBoyutla, 50);
+});
 $('itirazAc').addEventListener('click', () => goster('ekItiraz'));
 $('geri').addEventListener('click', () => goster('ekBordro'));
 $('itirazVazgec').addEventListener('click', () => goster('ekBordro'));
@@ -448,8 +490,11 @@ tuval.addEventListener('pointermove', e => {
 ['touchstart', 'touchmove'].forEach(t => tuval.addEventListener(t, e => e.preventDefault(), { passive: false }));
 $('temizle').addEventListener('click', () => { cizgiler = []; aktif = null; aktifId = null; yenidenCiz(); });
 
-/** Yalnız özet tutulur; zamanlı ham çizim verisi (biyometrik sayılabilir) gönderilmez. */
-function imzaOzeti() {
+/**
+ * Yalnız telefonda "imza çok kısa mı" kontrolü için; sunucuya gönderilmez ve kaydedilmez (A1).
+ * Hız, basınç, süre hiç ölçülmez. İmza yalnız durağan görüntü olarak bordroya basılır.
+ */
+function imzaOlcusu() {
   const tum = cizgiler.flat();
   if (!tum.length) return null;
   const xs = tum.map(n => n[0]), ys = tum.map(n => n[1]);
@@ -482,12 +527,21 @@ function simdi() {
   return new Date(Date.now() + zamanFarki).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-async function imzaliPdf(imza) {
+const IHTIRAZI_BASKI = 160;   // imzalı bordroya basılacak en fazla karakter (tamamı işlem kaydında)
+
+async function imzaliPdf(imza, secim) {
   const doc = await PDFLib.PDFDocument.load(b64den(veri.pdf));
   const png = await doc.embedPng(imza);
-  const alt = await altBilgiPng('Elektronik olarak onaylanıp imzalanmıştır · ' + simdi() + ' · ' + veri.ad + ' · TC ****' + veri.tcSon4 +
-    ' · Doğrulama: TC + kişisel şifre · Belge no: ' + veri.belgeNo + ' · Orijinal belge özeti (SHA-256): ' + String(veri.ozet).slice(0, 16) + '…');
+  const alt = await altBilgiPng((secim.ihtirazi ? 'İhtirazi kayıtla onaylanıp' : 'Elektronik olarak onaylanıp') + ' imzalanmıştır · ' + simdi() + ' · ' + veri.ad + ' · TC ****' + veri.tcSon4 +
+    ' · ' + (secim.ihtirazi ? 'İhtirazi kayıtla onaylanan' : 'Ayrı ayrı onaylanan') + ': puantaj cetveli, ücret bordrosu, ücret hesap pusulası · Doğrulama: TC + kişisel şifre · Belge no: ' + veri.belgeNo +
+    ' · Orijinal belge özeti (SHA-256): ' + String(veri.ozet).slice(0, 16) + '…');
   const altImg = await doc.embedPng(alt.bytes);
+  let ihtImg = null, iht = null;
+  if (secim.ihtirazi) {
+    const m = secim.ihtirazi.length > IHTIRAZI_BASKI ? secim.ihtirazi.slice(0, IHTIRAZI_BASKI) + '… (tamamı işlem kaydında)' : secim.ihtirazi;
+    iht = await altBilgiPng('İHTİRAZİ KAYIT: ' + m);
+    ihtImg = await doc.embedPng(iht.bytes);
+  }
   doc.getPages().forEach((p, i) => {
     const { width: W, height: H } = p.getSize();
     let kutular = (veri.kutular && veri.kutular[i]) || [];
@@ -499,6 +553,10 @@ async function imzaliPdf(imza) {
     });
     const s = Math.min(1, (W - 40) / alt.w);
     p.drawImage(altImg, { x: 20, y: 8, width: alt.w * s, height: alt.h * s });
+    if (ihtImg) {
+      const s2 = Math.min(1, (W - 40) / iht.w);
+      p.drawImage(ihtImg, { x: 20, y: 8 + alt.h * s + 1, width: iht.w * s2, height: iht.h * s2 });
+    }
   });
   doc.setSubject('Elektronik imzalı bordro · ' + veri.donem);
   doc.setKeywords(['bordro', 'imza', veri.belgeNo]);
@@ -508,15 +566,19 @@ async function imzaliPdf(imza) {
 }
 
 $('imzala').addEventListener('click', async () => {
-  const oz = imzaOzeti();
+  const oz = imzaOlcusu();
   if (!oz || oz.noktaSayisi < 15 || oz.genislik < 40) { $('imzaHata').textContent = 'İmzanız çok kısa görünüyor. Lütfen kutuya tam imzanızı atın.'; return; }
+  const secim = onaySecimi();
+  // Geri dönüp çekince silinmişse "çekincesiz" diye gitmesin
+  const h = onayHatasi();
+  if (h) { goster('ekBordro'); $('bordroHata').textContent = h; return; }
   $('imzala').disabled = true;
   bekle('İmzanız bordroya ekleniyor…');
   try {
     const imza = await imzaPng();
-    const pdf = await imzaliPdf(imza);
+    const pdf = await imzaliPdf(imza, secim);
     bekle('Kaydediliyor…');
-    const c = await run('imzala', token, oturum, { imzaliPdf: b64e(pdf), imzaPng: b64e(imza), ozetBilgi: oz, cihaz: cihaz() });
+    const c = await run('imzala', token, oturum, { imzaliPdf: b64e(pdf), onaylar: secim.onaylar, ihtirazi: secim.ihtirazi, cihaz: cihaz() });
     bittiGoster(c.zaman, pdf, false);
   } catch (e) {
     $('imzala').disabled = false; goster('ekImza'); tuvalBoyutla(); $('imzaHata').textContent = mesaj(e);

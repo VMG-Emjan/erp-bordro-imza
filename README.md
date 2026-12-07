@@ -9,9 +9,9 @@
 An e-payslip (e-bordro) approval and signature flow that runs on Google Sheets + Apps Script:<br />
 split the bulk PDF, send a one-day link on WhatsApp, sign with a finger, keep a SHA-256 record.
 
+[![CI](https://github.com/VMG-Emjan/erp-bordro-imza/actions/workflows/ci.yml/badge.svg)](https://github.com/VMG-Emjan/erp-bordro-imza/actions/workflows/ci.yml)
 [![Google Apps Script](https://img.shields.io/badge/Google-Apps%20Script-4285f4?style=flat-square&logo=google&logoColor=white)](bordro-imza/KURULUM.md)
 [![HTML](https://img.shields.io/badge/UI-3%20HTML%20pages-e34f26?style=flat-square&logo=html5&logoColor=white)](bordro-imza/)
-[![Portfolio copy](https://img.shields.io/badge/Kod.gs-not%20included-f4c430?style=flat-square)](#known-limitations)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 <sub>**English** · [Türkçe sürüm (Releases)](https://github.com/VMG-Emjan/erp-bordro-imza/releases/tag/turkce)</sub>
@@ -33,23 +33,34 @@ split the bulk PDF, send a one-day link on WhatsApp, sign with a finger, keep a 
 ## What Bordro İmza does
 
 - Splits a bulk payslip PDF into one file per person by Turkish national ID (TC) number (`Bol.html`).
-- Sends the employee a single-use link, valid for 1 day, via WhatsApp (`Gonder.html`).
-- The employee logs in on their phone with their TC number and a 6-digit password they set themselves, accepts the KVKK (Turkish personal data protection law) privacy notice and the electronic approval undertaking, reviews the payslip and signs it with a finger (`Imza.html`).
+- Sends the employee a personal link, valid for 1 day, via WhatsApp (`Gonder.html`); sending a new link cancels the previous one.
+- The employee logs in on their phone with their TC number and a 6-digit password they set themselves, accepts the KVKK (Turkish personal data protection law) privacy notice and the electronic payslip approval protocol, reviews the payslip, approves the time sheet, payroll and pay statement one by one (or approves with a written reservation, *ihtirazi kayıt*) and signs it with a finger (`Imza.html`).
 - A transaction record with a SHA-256 digest is generated for every operation (example: [`Ornek_Islem_Kaydi_TEST.html`](Ornek_Islem_Kaydi_TEST.html), entirely made-up data).
+- HR tracks which e-signed payslips still need a wet signature and prints a wet-signature package per person (`Gonder.html`).
 
 | File | Role |
 |---|---|
+| `bordro-imza/Kod.gs` | Server (Apps Script): spreadsheet, Drive folders, links, passwords, signature records, wet-signature follow-up |
 | `bordro-imza/Bol.html` | Bulk PDF → one PDF per person, in the browser (pdf.js + pdf-lib) |
-| `bordro-imza/Gonder.html` | Sending panel: to send, pending, signed, objected; account links |
-| `bordro-imza/Imza.html` | Employee page: login, privacy notice, payslip, signature, objection |
-| `Kod.gs` (not included) | Spreadsheet, Drive folders, passwords, signature records |
+| `bordro-imza/Gonder.html` | Sending panel: to send, pending, signed, objected; account links; wet signature |
+| `bordro-imza/Imza.html` | Employee page: login, privacy notice, payslip, three approvals or reservation, signature, objection |
+| `test/` | Offline tests: the real `Kod.gs` with in-memory fakes of the Google services |
 
 ## Get started
 
 Setup steps: [bordro-imza/KURULUM.md](bordro-imza/KURULUM.md)
 
-In short: create a Google Sheet, open **Extensions → Apps Script**, paste your own `Kod.gs` and the three HTML files
-(`Bol`, `Gonder`, `Imza`), run `kurulum`, and deploy the web app. Test only with a made-up payslip.
+In short: create a Google Sheet, open **Extensions → Apps Script**, paste `bordro-imza/Kod.gs` and the three HTML files
+(`Bol`, `Gonder`, `Imza`), run `kurulum`, deploy the web app and put your company name and the `…/exec` URL on the
+**Ayarlar** sheet. No IDs or keys need to be edited in the code. Test only with a made-up payslip.
+
+Run the offline checks (Node 20 or newer, no Google account needed):
+
+```bash
+npm ci
+npm run lint   # ESLint (Kod.gs, tests) + html-validate (the HTML pages)
+npm test       # node:test, Kod.gs against faked Google services
+```
 
 ## Showcases
 
@@ -72,26 +83,35 @@ In short: create a Google Sheet, open **Extensions → Apps Script**, paste your
 ## How it works
 
 1. `Bol.html` reads the bulk PDF in the browser, finds the TC number on each page and saves one PDF per person through `Kod.gs`.
-2. `Gonder.html` asks `Kod.gs` for a new single-use link (1 day) and opens WhatsApp with a ready message; HR presses send.
-3. `Imza.html` checks the token, the TC number and the 6-digit password, forces the texts and payslip to be scrolled, and captures the signature.
-4. `Kod.gs` writes the signature record with a SHA-256 digest.
+2. `Gonder.html` asks `Kod.gs` for a new personal link (1 day; it replaces any earlier link) and opens WhatsApp with a ready message; HR presses send.
+3. `Imza.html` checks the token, the TC number and the 6-digit password, forces the texts and payslip to be scrolled, collects the three approvals (or the reservation) and captures the signature.
+4. `Kod.gs` stores the signed PDF and writes the signature record with the SHA-256 digests of the original and the signed PDF.
 
 ## Quality
 
-- No automated tests in this portfolio copy.
-- The screenshots are the real HTML files with only `google.script` stubbed.
+- **Tests:** 54 tests with Node's built-in `node:test` (`npm test`), run by [CI](.github/workflows/ci.yml) on every push and pull request.
+  The real `bordro-imza/Kod.gs` is loaded unchanged into a `node:vm` sandbox; the Google services it uses
+  (SpreadsheetApp, DriveApp, Utilities, PropertiesService, CacheService, LockService, Session, HtmlService)
+  are replaced by in-memory fakes in [`test/helpers/fakes.js`](test/helpers/fakes.js), so no Google account or network is needed.
+  Covered: PDF split bookkeeping and versioning, expiring personal links (a new link cancels the old one), first login and password rules, lockout and
+  attempt limits, sessions, consent versions, signing with SHA-256 audit record, objections and reservations,
+  the one-hour share link, wet-signature follow-up, HR-only authorization, and the contract between the HTML pages and `Kod.gs`.
+- **Lint:** ESLint (flat config) for `Kod.gs` and the tests, html-validate for the HTML pages.
+- The screenshots are the real HTML files with only `google.script` stubbed; they were taken from an earlier revision of the pages (the sending panel now also has a ✍ wet-signature tab).
 
 ## Known limitations
 
-> Note: This repository is for portfolio purposes. The server-side `Kod.gs` is not included; all names and values in the content are examples.
+> Note: This repository is for portfolio purposes. All names and values in the content are examples ("Örnek Firma A.Ş.", "Örnek Personel"); the deployment's company name, web app URL, folder IDs and password pepper live in the spreadsheet and script properties, not in the code.
 
-- Without `Kod.gs` the pages cannot run end to end.
+- The fakes model only what `Kod.gs` uses. They do not reproduce Sheets type coercion, real HTML → PDF conversion, Drive permissions or Apps Script quotas, so a real deployment still needs the manual test in [KURULUM.md](bordro-imza/KURULUM.md).
+- The KVKK notice and the approval protocol in `Kod.gs` are drafts (`TASLAK`, v0.2) awaiting a lawyer's approval.
+- The signature is stamped onto the PDF on the employee's phone; the separately stored original and its digest make later changes detectable.
 
 ## Code signing policy
 
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (application pending — current releases are unsigned).
 
-Note: Bordro İmza is a Google Apps Script web app (HTML pages served by Google). It ships no installable binary, so there is currently nothing to sign. The server-side `Kod.gs` is not included in this repository.
+Note: Bordro İmza is a Google Apps Script web app (HTML pages and `Kod.gs` served by Google). It ships no installable binary, so there is currently nothing to sign.
 
 - Committers and reviewers: [VMG-Emjan](https://github.com/VMG-Emjan)
 - Approvers: [VMG-Emjan](https://github.com/VMG-Emjan)
@@ -102,17 +122,20 @@ This program is a hosted web app, so it necessarily transfers data over the netw
 
 | Connection | When | Data |
 |---|---|---|
-| Browser → Google Apps Script (`script.google.com`) via `google.script.run` | Every action in the three pages | Payslip PDFs, employee national ID (TC) number, password and security answer, signature image, approval timestamps |
-| Apps Script → Google Sheets and Google Drive of the deploying account | Upload, sending, signing | Employee list, phone numbers, payslip and signed PDFs, transaction records (handled by `Kod.gs`, not included here) |
-| Browser → `cdnjs.cloudflare.com` | Loading `Bol.html` and `Imza.html` | Standard HTTP request (IP address, user agent) to download pdf.js 3.11.174 and pdf-lib 1.17.1; no app data |
-| Browser → WhatsApp (`wa.me` / WhatsApp app) | Only when HR clicks "send via WhatsApp" | The employee phone number and a one-day signing link, sent by HR's own WhatsApp account |
+| Browser → Google Apps Script (`script.google.com`) via `google.script.run` | Every action in the three pages | Payslip PDFs, employee national ID (TC) number, password and security answer, signed PDF (with the signature image inside it), approvals and reservation text, device info (user agent, screen size, language, time zone, touch points) |
+| Apps Script → Google Sheets, Drive, Properties and Cache of the deploying account (`Kod.gs`) | Upload, sending, signing | Employee list, phone numbers, salted password digests, security question and answer, payslip and signed PDFs, transaction records, the HR editor's e-mail on HR actions; session and attempt counters in the script cache |
+| Browser → Google Drive (`https://drive.google.com/file/d/<file id>/view`) | Only when a signed-in employee opens their signed payslip | `Kod.gs` (`imzaliLink`) makes that one signed PDF viewable by anyone with the link for 60 minutes, then sets it back to private |
+| Browser → `cdnjs.cloudflare.com` | Loading `Bol.html` (pdf.js 3.11.174 + worker, pdf-lib 1.17.1), `Gonder.html` and `Imza.html` (pdf-lib 1.17.1) | Standard HTTP request (IP address, user agent) to download the libraries; no app data |
+| Browser → WhatsApp (`https://wa.me/<90 5xx phone>?text=<message>`) | Only when HR clicks a WhatsApp button (payslip link, reminder, account link, password-setup link) | The employee phone number and a message containing their first name, the period and a link `https://script.google.com/macros/s/<deployment>/exec?t=<token>` valid for 24 hours by default, sent by HR's own WhatsApp account |
 
-No analytics, trackers, e-mail or SMS providers are used by these pages. Privacy policies: [Google](https://policies.google.com/privacy), [Cloudflare (cdnjs)](https://www.cloudflare.com/privacypolicy/), [WhatsApp](https://www.whatsapp.com/legal/privacy-policy).
+`Kod.gs` makes no other outbound connections: no `UrlFetchApp`, e-mail, SMS, analytics or trackers. Privacy policies: [Google](https://policies.google.com/privacy), [Cloudflare (cdnjs)](https://www.cloudflare.com/privacypolicy/), [WhatsApp](https://www.whatsapp.com/legal/privacy-policy).
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
 | [Setup (KURULUM.md)](bordro-imza/KURULUM.md) | Sheet, Apps Script, deployment, test period |
+| [Tests (`test/`)](test/) | Offline tests of `Kod.gs` with faked Google services |
+| [CI workflow](.github/workflows/ci.yml) | `npm ci`, lint, test on Node 20 |
 | [Code signing policy](#code-signing-policy) | Signing status, team roles, privacy policy |
 | [License](LICENSE) | MIT |

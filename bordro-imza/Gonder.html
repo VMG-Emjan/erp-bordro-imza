@@ -4,6 +4,7 @@
 <base target="_blank">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <style>
   :root { --ana:#2f4b7c; }
   * { box-sizing:border-box; }
@@ -19,7 +20,7 @@
   .kisi { border:1px solid #e3e3e3; border-radius:8px; padding:8px; margin-bottom:6px; }
   .kisi .ust { display:flex; justify-content:space-between; gap:6px; }
   .kisi .durum { font-size:11px; border-radius:10px; padding:1px 7px; background:#eee; white-space:nowrap; }
-  .d-İmzalandı { background:#c8e6c9 !important; } .d-İtiraz { background:#ffcdd2 !important; }
+  .d-İmzalandı { background:#c8e6c9 !important; } .d-İhtirazi { background:#ffeb3b !important; } .d-İtiraz { background:#ffcdd2 !important; }
   .d-Açıldı, .d-Gönderildi { background:#fff3c4 !important; }
   .kisi .alt { color:#777; font-size:11px; margin-top:3px; }
   .btn { display:inline-block; margin-top:6px; background:#25d366; color:#fff; border:0; border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer; }
@@ -27,6 +28,9 @@
   .uyari { background:#fff7e0; color:#8a5a00; padding:8px; border-radius:6px; margin:8px 0; }
   .ince { color:#777; font-size:11px; }
   #yenile { float:right; font-size:11px; color:var(--ana); cursor:pointer; }
+  .etiket { display:inline-block; font-size:10px; border-radius:8px; padding:0 6px; background:#ffe0b2; color:#8a4b00; margin-left:4px; }
+  .btn.mavi { background:var(--ana); } .btn.gri { background:#607d8b; }
+  .kisi.vade { border-color:#f0a400; background:#fffaf0; } .kisi.ayrildi { border-color:#c62828; background:#fff5f5; }
 </style>
 </head>
 <body>
@@ -45,6 +49,7 @@
   <button data-f="imz">İmzalayan</button>
   <button data-f="iti">İtiraz</button>
   <button data-f="hesap">👤 Hesap linkleri</button>
+  <button data-f="islak">✍ Islak imza</button>
 </div>
 <div id="liste">Yükleniyor…</div>
 <p class="ince">“Gönder”e basınca 1 gün geçerli yeni bir link üretilir ve WhatsApp hazır mesajla açılır; orada gönder tuşuna siz basarsınız. Süresi dolan ya da imzalanmayan bordrolar için “Bekleyen” sekmesinden yeni link gönderin. Telefonu olmayanlar için “Çalışanlar” sayfasına telefon yazıp ↻ Yenile’ye basın.</p>
@@ -55,7 +60,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const run = (fn, ...a) => new Promise((ok, red) => google.script.run.withSuccessHandler(ok).withFailureHandler(red)[fn](...a));
 let veri = null, filtre = 'gon';
 
-const grup = d => d === 'İmzalandı' ? 'imz' : d === 'İtiraz' ? 'iti' : (d === 'Hazır' || d === 'Telefon yok') ? 'gon' : 'bek';
+const grup = d => (d === 'İmzalandı' || d === 'İhtirazi') ? 'imz' : d === 'İtiraz' ? 'iti' : (d === 'Hazır' || d === 'Telefon yok') ? 'gon' : 'bek';
 
 async function yukle(donem) {
   $('liste').textContent = 'Yükleniyor…';
@@ -78,8 +83,70 @@ async function hesapCiz(yeniden) {
       : '<div class="ince">Çalışanlar sayfasında kimse yok.</div>');
 }
 
+// ───── Islak imza takibi (B9) ve paket (A6) ─────
+let islak = null;
+async function islakCiz(yeniden) {
+  if (!islak || yeniden) {
+    $('liste').textContent = 'Yükleniyor…';
+    try { islak = await run('islakImzaListesi'); } catch (e) { $('liste').innerHTML = '<div class="uyari">' + esc(e.message) + '</div>'; return; }
+  }
+  const l = islak.liste;
+  const vadeli = l.filter(k => k.vade).length;
+  $('liste').innerHTML = '<div class="ince" style="margin-bottom:6px">Elektronik imzalanmış ama ıslak imzası alınmamış bordrolar. ' +
+    'Islak imza en geç ' + islak.aralik + ' ayda bir, işten ayrılanlarda hemen alınır (ayrılış tarihi: Çalışanlar sayfası “İşten Ayrılış” sütunu). ' +
+    '<b>' + vadeli + '</b> kişinin süresi geldi.</div>' +
+    (l.length ? l.map((k, i) => '<div class="kisi' + (k.ayrildi ? ' ayrildi' : k.vade ? ' vade' : '') + '"><div class="ust"><b>' + esc(k.ad) + '</b>' +
+      '<span class="durum ' + (k.ayrildi ? 'd-İtiraz">İşten ayrıldı' : k.vade ? 'd-Açıldı">Süresi geldi' : '">Bekleyebilir') + '</span></div>' +
+      '<div class="alt">' + k.donemler.map(d => esc(d.etiket) + (d.ihtirazi ? ' <span class="etiket">ihtirazi</span>' : '')).join(' · ') +
+      ' — en eskisi ' + k.gecen + ' ay önce' + (k.ayrildi ? ' · ayrılış: ' + esc(k.ayrildi) : '') + '</div>' +
+      '<button class="btn mavi" data-paket="' + i + '">📄 Islak imza paketi</button> ' +
+      '<button class="btn gri" data-alindi="' + i + '">✔ Islak imza alındı</button><div class="alt" id="isl' + i + '"></div></div>').join('')
+      : '<div class="ince">Islak imzası bekleyen bordro yok.</div>');
+}
+
+const b64den = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+
+/** Kapak + her dönem için e-imzasız orijinal, imzalı nüsha, işlem kaydı → tek PDF. */
+async function paketBirlestir(v) {
+  const hedef = await PDFLib.PDFDocument.create();
+  const ekle = async b64 => {
+    const kaynak = await PDFLib.PDFDocument.load(b64den(b64), { ignoreEncryption: true });
+    (await hedef.copyPages(kaynak, kaynak.getPageIndices())).forEach(p => hedef.addPage(p));
+  };
+  await ekle(v.kapak);
+  for (const p of v.parcalar) await ekle(p.pdf);
+  hedef.setTitle('Islak imza paketi · ' + v.ad);
+  return hedef.save();
+}
+
+async function islakIslem(b) {
+  const k = islak.liste[b.dataset.paket ?? b.dataset.alindi];
+  const satirlar = k.donemler.map(d => ({ satir: d.satir, donem: d.donem }));
+  const durum = $('isl' + (b.dataset.paket ?? b.dataset.alindi));
+  if (b.dataset.alindi !== undefined) {
+    if (!confirm(k.ad + ' için ' + k.donemler.map(d => d.etiket).join(', ') + ' bordrolarının ıslak imzalı nüshaları teslim alındı mı?\nBugünün tarihi yazılacak.')) return;
+    b.disabled = true; b.textContent = 'Kaydediliyor…';
+    try { await run('islakImzaAlindi', k.tc, satirlar); durum.textContent = '✓ Kaydedildi'; setTimeout(() => islakCiz(true), 900); }
+    catch (e) { b.disabled = false; b.textContent = '✔ Islak imza alındı'; durum.textContent = e.message; }
+    return;
+  }
+  const w = window.open('', '_blank');
+  b.disabled = true; b.textContent = 'Paket hazırlanıyor…';
+  try {
+    const v = await run('islakPaketVeri', k.tc, satirlar);
+    const pdf = await paketBirlestir(v);
+    b.textContent = 'Kaydediliyor…';
+    const c = await run('islakPaketKaydet', k.tc, satirlar, b64e(pdf));
+    if (w) w.location.href = c.url; else window.open(c.url, '_blank');
+    durum.innerHTML = '✓ ' + esc(c.ad) + ' kişinin klasörüne kaydedildi. Yazdırıp imzalatın, teslim alınca “Islak imza alındı”ya basın.';
+  } catch (e) { if (w) w.close(); durum.textContent = e.message; }
+  finally { b.disabled = false; b.textContent = '📄 Islak imza paketi'; }
+}
+
 function ciz() {
   if (filtre === 'hesap') return hesapCiz();
+  if (filtre === 'islak') return islakCiz();
   $('donem').innerHTML = veri.donemler.map(d => '<option value="' + d + '"' + (d === veri.donem ? ' selected' : '') + '>' + d + '</option>').join('') || '<option>Henüz bordro yok</option>';
   $('uyari').innerHTML = veri.webVar ? '' : '<div class="uyari">Web uygulaması henüz dağıtılmamış; bağlantılar çalışmaz. Talimattaki 5. adımı yapın.</div>';
   const say = { gon: 0, bek: 0, imz: 0, iti: 0 };
@@ -91,11 +158,14 @@ function ciz() {
     if (filtre === 'gon') btn = s.telefonVar ? '<button class="btn" data-s="' + s.satir + '" data-t="ilk">📲 WhatsApp\'ta gönder</button>' : '<div class="alt">⚠ Telefon yok</div>';
     if (filtre === 'bek' || filtre === 'iti') btn = s.telefonVar ? '<button class="btn hatir" data-s="' + s.satir + '" data-t="hatirlat">🔔 Yeni link gönder</button>' : '';
     return '<div class="kisi"><div class="ust"><b>' + esc(s.ad) + '</b><span class="durum d-' + esc(s.durum) + '">' + esc(s.durum) + '</span></div>' +
+      (s.onayTuru === 'İhtirazi kayıtla' ? '<div class="alt"><span class="etiket">ihtirazi kayıt</span> ' + esc(s.ihtirazi) + '</div>' : '') +
       '<div class="alt">' + esc(s.telefon || 'telefon yok') + (s.gonderildi ? ' · son gönderim: ' + esc(s.gonderildi) : '') + '</div>' + btn + '</div>';
   }).join('') : '<div class="ince">Bu listede kimse yok.</div>';
 }
 
 $('liste').addEventListener('click', e => {
+  const ib = e.target.closest('button[data-paket], button[data-alindi]');
+  if (ib) { islakIslem(ib); return; }
   const hb = e.target.closest('button[data-h]');
   if (hb) {
     const w = window.open('', '_blank');
@@ -135,7 +205,7 @@ $('sekme').addEventListener('click', e => {
   ciz();
 });
 $('donem').addEventListener('change', e => yukle(e.target.value));
-$('yenile').addEventListener('click', () => filtre === 'hesap' ? hesapCiz(true) : yukle($('donem').value));
+$('yenile').addEventListener('click', () => filtre === 'hesap' ? hesapCiz(true) : filtre === 'islak' ? islakCiz(true) : yukle($('donem').value));
 yukle();
 </script>
 </body>
