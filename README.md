@@ -109,33 +109,20 @@ npm test       # node:test, Kod.gs against faked Google services
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (application pending — current releases are unsigned).
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (application pending). Bordro İmza is a Google Apps Script web app and ships no binary, so nothing is signed at the moment. Team roles, release process and privacy: see the [code signing policy](CODE_SIGNING_POLICY.md).
 
-Note: Bordro İmza is a Google Apps Script web app (HTML pages and `Kod.gs` served by Google). It ships no installable binary, so there is currently nothing to sign.
-
-- Committers and reviewers: [VMG-Emjan](https://github.com/VMG-Emjan)
-- Approvers: [VMG-Emjan](https://github.com/VMG-Emjan)
+İmzalama politikası: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 
 ### Privacy policy
 
-This program is a hosted web app, so it necessarily transfers data over the network. Every outbound connection made by the code in this repository:
-
-| Connection | When | Data |
-|---|---|---|
-| Browser → Google Apps Script (`script.google.com`) via `google.script.run` | Every action in the three pages | Payslip PDFs, employee national ID (TC) number, password and security answer, signed PDF (with the signature image inside it), approvals and reservation text, device info (user agent, screen size, language, time zone, touch points) |
-| Apps Script → Google Sheets, Drive, Properties and Cache of the deploying account (`Kod.gs`) | Upload, sending, signing | Employee list, phone numbers, salted password digests, security question and answer, payslip and signed PDFs, transaction records, the HR editor's e-mail on HR actions; session and attempt counters in the script cache |
-| Browser → Google Drive (`https://drive.google.com/file/d/<file id>/view`) | Only when a signed-in employee opens their signed payslip | `Kod.gs` (`imzaliLink`) makes that one signed PDF viewable by anyone with the link for 60 minutes, then sets it back to private |
-| Browser → `cdnjs.cloudflare.com` | Loading `Bol.html` (pdf.js 3.11.174 + worker, pdf-lib 1.17.1), `Gonder.html` and `Imza.html` (pdf-lib 1.17.1) | Standard HTTP request (IP address, user agent) to download the libraries; no app data |
-| Browser → WhatsApp (`https://wa.me/<90 5xx phone>?text=<message>`) | Only when HR clicks a WhatsApp button (payslip link, reminder, account link, password-setup link) | The employee phone number and a message containing their first name, the period and a link `https://script.google.com/macros/s/<deployment>/exec?t=<token>` valid for 24 hours by default, sent by HR's own WhatsApp account |
-
-`Kod.gs` makes no other outbound connections: no `UrlFetchApp`, e-mail, SMS, analytics or trackers. Privacy policies: [Google](https://policies.google.com/privacy), [Cloudflare (cdnjs)](https://www.cloudflare.com/privacypolicy/), [WhatsApp](https://www.whatsapp.com/legal/privacy-policy).
+The pages talk to Google Apps Script, which stores data in the deploying account's Google Sheets and Drive; libraries load from cdnjs; HR sends WhatsApp messages from their own account; a signed PDF link stays open for 60 minutes. Every connection, with what is sent: [CODE_SIGNING_POLICY.md#privacy-policy](CODE_SIGNING_POLICY.md#privacy-policy).
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
+| [Code signing policy / İmzalama politikası](CODE_SIGNING_POLICY.md) | What is signed, team roles, release process, privacy policy |
 | [Setup (KURULUM.md)](bordro-imza/KURULUM.md) | Sheet, Apps Script, deployment, test period |
 | [Tests (`test/`)](test/) | Offline tests of `Kod.gs` with faked Google services |
 | [CI workflow](.github/workflows/ci.yml) | `npm ci`, lint, test on Node 20 |
-| [Code signing policy](#code-signing-policy) | Signing status, team roles, privacy policy |
 | [License](LICENSE) | MIT |
