@@ -107,21 +107,15 @@ npm test       # node:test, Kod.gs against faked Google services
 - The KVKK notice and the approval protocol in `Kod.gs` are drafts (`TASLAK`, v0.2) awaiting a lawyer's approval.
 - The signature is stamped onto the PDF on the employee's phone; the separately stored original and its digest make later changes detectable.
 
-## Code signing policy
+## Privacy policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) (application pending). Bordro İmza is a Google Apps Script web app and ships no binary, so nothing is signed at the moment. Team roles, release process and privacy: see the [code signing policy](CODE_SIGNING_POLICY.md).
-
-İmzalama politikası: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
-
-### Privacy policy
-
-The pages talk to Google Apps Script, which stores data in the deploying account's Google Sheets and Drive; libraries load from cdnjs; HR sends WhatsApp messages from their own account; a signed PDF link stays open for 60 minutes. Every connection, with what is sent: [CODE_SIGNING_POLICY.md#privacy-policy](CODE_SIGNING_POLICY.md#privacy-policy).
+The pages talk to Google Apps Script, which stores data in the deploying account's Google Sheets and Drive; libraries load from cdnjs; HR sends WhatsApp messages from their own account; a signed PDF link stays open for 60 minutes. Every connection, with what is sent: [PRIVACY.md](PRIVACY.md).
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
-| [Code signing policy / İmzalama politikası](CODE_SIGNING_POLICY.md) | What is signed, team roles, release process, privacy policy |
+| [Privacy policy / Gizlilik politikası](PRIVACY.md) | Every connection and what is sent |
 | [Setup (KURULUM.md)](bordro-imza/KURULUM.md) | Sheet, Apps Script, deployment, test period |
 | [Tests (`test/`)](test/) | Offline tests of `Kod.gs` with faked Google services |
 | [CI workflow](.github/workflows/ci.yml) | `npm ci`, lint, test on Node 20 |
